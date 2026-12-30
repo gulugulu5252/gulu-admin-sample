@@ -116,36 +116,5 @@ $('in').onclick = async () => { say(); ok(await db.auth.signInWithPassword(creds
 $('refresh').onclick = load;
 $('out').onclick = async () => { await db.auth.signOut(); load(); };
 load();
-<script>
-(() => {
-  const box = document.createElement('div');
-  box.innerHTML = `<h3>What's new</h3><div>No updates yet.</div><h3>Feedback</h3>
-    <textarea rows="3" maxlength="2000" placeholder="Tell us what you think" style="width:100%;box-sizing:border-box;font:inherit;padding:12px;border-radius:18px;background:transparent;color:inherit;border:1px solid #ffffff55"></textarea>
-    <button type="button">Send feedback</button><p role="status"></p>`;
-  const news = box.querySelector('div'), text = box.querySelector('textarea'), send = box.querySelector('button'), note = box.querySelector('p');
-  send.onclick = async () => {
-    const message = text.value.trim();
-    if (!message) return note.textContent = 'Write something first.';
-    const { error } = await db.from('gg_feedback').insert({ message });
-    note.textContent = error ? error.message : 'Feedback sent. Thank you!';
-    if (!error) text.value = '';
-  };
-  async function loadNews() {
-    const { data, error } = await db.from('gg_updates').select('title, body').order('created_at', { ascending: false }).limit(3);
-    if (error || !data.length) return;
-    news.replaceChildren(...data.map(u => {
-      const p = document.createElement('p'), b = document.createElement('b');
-      b.textContent = u.title;
-      p.append(b, document.createElement('br'), u.body);
-      return p;
-    }));
-  }
-  function place() {
-    const out = [...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Log out');
-    if (out && !box.isConnected) { out.before(box); loadNews(); }
-  }
-  new MutationObserver(place).observe(document.body, { childList: true, subtree: true });
-  place();
-})();
 </script></body></html>
  
